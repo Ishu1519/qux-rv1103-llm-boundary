@@ -102,6 +102,10 @@ This negative result led directly to Project QUX's current hardware split:
 - **ESP32-S3:** Handles low-latency reflexes, audio I/O, and hardware safety interlocks.
 - **Separate Host:** Handles open-ended language generation outside the `13.500 MiB` RV1103 envelope.
 
+### Next Direction
+
+Rather than continuing to force open-ended language modeling into a 13.5 MiB budget on the RV1103, these empirical boundaries directly motivate our production robotics architecture in **QUX-OS** (https://github.com/Ishu1519/QUX-OS). In QUX-OS, the 64 MB RV1103G1 runs deterministic C99 orchestration, persistent memory, lightweight neuro-symbolic/VSA processing, and NPU vision alongside an ESP32-S3 real-time spinal cord, while open-ended language runs on a separate host.
+
 ---
 
 ## Repository Structure

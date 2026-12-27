@@ -134,4 +134,7 @@ PoC~v2 Naive PTQ 5-trit & Sim.\ discrete 5-trit PTQ (12.342~MiB eq.) & 12.342~Mi
 \section{Conclusion}
 In PC-simulated quantized evaluation, the modular \texttt{W1.58A8} Stage~A+B stack fit within the 13.500~MiB RV1103 RAM budget (12.537~MiB, +0.963~MiB headroom) and validated key systems components (\texttt{SubLN w=1.0} under Peri-LN, \texttt{Delta-Turn KV} reuse, Active-Vocab INT8 heads with 0~OOV, and calculated 102.1~ms per-query LoRA swaps). However, the model did not reach the reliability target under this 1{,}000-step Stage~A recipe and 10-probe evaluation (5/10 strict factual pass). Consequently, in Project QUX the RV1103 handles vision and deterministic local cognition, while open-ended language runs on a separate host.
 
+\subsection*{Next Direction}
+Rather than continuing to force open-ended language modeling into a 13.5~MiB budget on the RV1103, these empirical boundaries directly motivate our production robotics architecture in \textbf{QUX-OS} (\url{https://github.com/Ishu1519/QUX-OS}). In QUX-OS, the 64~MB RV1103G1 runs deterministic C99 orchestration, persistent memory, lightweight neuro-symbolic/VSA processing, and NPU vision alongside an ESP32-S3 real-time spinal cord, while open-ended language runs on a separate host.
+
 \end{document}
