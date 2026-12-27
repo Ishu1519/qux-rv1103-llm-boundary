@@ -5,26 +5,30 @@
 [![Budget: 13.5 MiB](https://img.shields.io/badge/Resident%20AI%20Cap-13.500%20MiB-red)](#master-results-table)
 [![Hugging Face](https://img.shields.io/badge/Checkpoints-Hugging%20Face-yellow)](https://huggingface.co/Ishu1519/PyraLM-50M-W1.58A8-BitDistill-RV1103)
 
+> I tried to fit a grounded chat model into a 13.5 MiB RAM budget for a 64 MB embedded Linux chip (Rockchip RV1103). In PC-simulated quantized evaluation, the memory budget fit (12.537 MiB), but the model passed only 5 of 10 targeted probes under this training recipe. As a result, in Project QUX the RV1103 handles vision and deterministic local cognition, while open-ended language runs on a separate host.
+
 > **Pre-trained Checkpoints (Stage A `W1.58A8` hard 5-trit trunk, Stage B `r=8` LoRA specialists, Layer-16 Router):** https://huggingface.co/Ishu1519/PyraLM-50M-W1.58A8-BitDistill-RV1103
 
 ## Abstract
 
-This repository documents a falsifiable hardware/ML boundary study for **Project QUX**, testing whether a grounded, multi-turn conversational language model can run *entirely locally* inside a **13.500 MiB (`14,155,776 B`)** resident AI RAM ceiling on a **64 MiB Rockchip RV1103G1** embedded Linux SoC (Luckfox Pico Mini A) with zero prompt templates, zero regex intent routers, and zero hardcoded reply fallbacks.
+This repository presents a falsifiable **negative result study on sub-13.5 MiB edge LLM limits** for **Project QUX**, testing whether a grounded, multi-turn conversational language model can fit inside a **13.500 MiB (`14,155,776 B`)** resident AI RAM ceiling on a **64 MiB Rockchip RV1103G1** embedded Linux SoC (Luckfox Pico Mini A) with zero prompt templates, zero regex intent routers, and zero hardcoded reply fallbacks.
 
-We evaluate three regimes under strict byte-level tensor accounting and held-out greedy decoding: (1) unpruned `DALabCommunity/Haidass-Chat-2.0-146M`, (2) monolithic FP32-master SFT on `EmotionMachine/PyraLM-50M`, and (3) a modular `12.537 MiB` RV1103 stack combining a **BitDistill `W1.58A8` hard 5-trit trunk**, a **Layer-16 neural router (`99.58%` val accuracy)**, **per-query SD-swapped `r=8` INT8 LoRA specialists (`102.1 ms` swap)**, **Active-Vocab INT8 `lm_head` (`0` OOV)**, and **`K8V4` KV caching**. Every systems-level component succeeded within the `13.500 MiB` budget—but end-to-end grounded reasoning plateaued at **`5/10` strict factual pass** (`6/10` automated keyword check) on the held-out torture suite, isolating the `7.996 MiB` 50M hard-trit capacity floor that motivated pivoting the RV1103 to `0.5 TOPS` INT8 NPU vision (`SC3336`) paired with modular off-board reasoning.
+All accuracy and perplexity numbers below come from **PC-simulated quantized evaluation on an RTX 4050 GPU**; no C99 LLM inference engine was executed on physical RV1103 silicon because the study stopped at the Stage B falsification gate prior to C99 porting. Likewise, microSD swap and streaming numbers (`102.1 ms`, `0.50–0.69 tok/s`) are **calculated** from exact serialized byte counts divided by the measured `13.36 MB/s` RV1103 sequential microSD throughput, not end-to-end measured runtime latency.
+
+Only the **Stage B stack** (`W1.58A8` discrete `{-1, 0, +1}` trunk + per-row INT8 `r=8` LoRA + Active-Vocab INT8 `lm_head` + `K8V4` KV cache) was evaluated in a quantized representation matching the **`12.537 MiB`** RV1103 budget (`+0.963 MiB` headroom vs `13.500 MiB` cap). Under this 1,000-step Stage A recipe and 10-probe evaluation, strict human-audited factual accuracy reached **`5/10`** (`6/10` automated keyword check), leaving open-ended grounded language below the project reliability target.
 
 ---
 
 ## Hardware Constraints & Evaluation Protocol
 
-| Parameter | Measured / Locked Value |
+| Parameter | Value & Provenance |
 |---|---|
 | Target SoC | Rockchip **RV1103G1** (Luckfox Pico Mini A) |
 | Total System RAM | `64.000 MiB` DDR2 |
 | Hard Resident AI RAM Cap | **`13.500 MiB` (`14,155,776 B`)** |
 | CPU | Single-core ARMv7-A Cortex-A7 (`NEON`) |
-| Sequential microSD Read Speed | **`13.36 MB/s`** |
-| Training Host | RTX 4050 Laptop GPU (`6 GB` VRAM, `< 3.5 GiB` peak cap) |
+| Sequential microSD Read Speed | **`13.36 MB/s`** *(measured on RV1103 silicon)* |
+| Evaluation Host (Simulation) | RTX 4050 Laptop GPU (`6 GB` VRAM, `< 3.5 GiB` reserved cap) |
 
 **Strict Anti-Shortcut & Verification Rules:**
 1. **Zero shortcuts:** No regex routers, keyword wrappers, or canned fallback replies. 100% of visible tokens come from greedy neural decoding (`do_sample=False`).
@@ -39,21 +43,23 @@ We evaluate three regimes under strict byte-level tensor accounting and held-out
 
 ## Master Results Table
 
-| Configuration | Resident AI RAM (`seq=256`) | vs `13.500 MiB` Cap | SD I/O Latency (`13.36 MB/s`) | Router Acc | Verbatim Pass | Failure Mode / Finding |
-|---|---:|---:|---:|---:|---:|---|
-| Unpruned `Haidass-Chat-2.0-146M` (5-trit audit) | `28.271 MiB` | `-14.771 MiB` (**OVER**) | `0.50–0.69 tok/s` (per-token stream) | N/A | Fail (INT4 head + `K8V4`) | Cannot fit resident; SD bandwidth caps decode `< 0.7 tok/s` |
-| Monolithic FP32 SFT `PyraLM-50M` | `< 13.5 MiB` (base) | FIT | N/A | N/A | **`0/10`** | Gradient interference + `T1` early EOS collapse |
-| `PyraLM-50M` BF16 Trunk + `r=8` INT8 LoRA (PoC v2, `P4`) | `12.342 MiB` | `+1.158 MiB` (**FIT**) | **`102.1 ms`** per-query swap | **`10/10`** (`98.33%` val) | Strong (`T4/T5/T8` partial) | Zero INT8 LoRA collapse; `0` OOV on `Active-Vocab INT8` |
-| `PyraLM-50M` Naive PTQ 5-Trit (PoC v2, `P5`) | `12.342 MiB` | FIT | `102.1 ms` | `5/10` | **`0/10`** (collapse) | Naive absmean PTQ destroys logits (`oov=23/34` on Dolly) |
-| **Full RV1103 Stack (`Stage A` Hard 5-Trit + `Stage B` INT8 LoRA, `P2`)** | **`12.537 MiB`** | **`+0.963 MiB` (FIT)** | **`102.1 ms`** per-query swap | **`9/10`** (**`99.58%` val**) | **`5/10` strict** (`6/10` auto*) | `T6` misrouted, `T5`/`T7` incomplete, `T8` garbled (`100 nFlow`) |
+*Note: All perplexity/accuracy rows are **PC-simulated evaluation (RTX 4050)**; SD swap/streaming rates are **calculated** (`serialized bytes / 13.36 MB/s`). Only **Stage B** was evaluated in a quantized representation matching the `12.537 MiB` RV1103 budget.*
 
-*\*In `results/eval_stageB_results_r8.json`, automated keyword `p2_checks` marked `T8` `true` (`6/10`), but verbatim inspection shows garbled phrasing (`"100 nFlow reset-causeers"`). We count strict human-audited factual accuracy as **`5/10`**.*
+| Configuration | Evaluated Weight Precision & Size *(PC)* | Projected RV1103 Budget @ `seq=256` | Calculated SD I/O (`13.36 MB/s`) | Router Acc *(PC)* | Verbatim Pass *(PC)* | Finding |
+|---|---|---|---|---:|---:|---|
+| Unpruned `Haidass-Chat-2.0-146M` | BF16 base + fake-quant `INT4` head/`K8V4` audit | `28.271 MiB` (**OVER**, `-14.771 MiB`) | `0.50–0.69 tok/s` *(per-token stream)* | N/A | Fail (`INT4` head + `K8V4`) | Exceeds `13.500 MiB` cap; calculated SD streaming `< 0.7 tok/s` |
+| Monolithic SFT `PyraLM-50M` | **PC Unquantized Baseline:** FP32 (`~157.5 MiB` trunk / `~190 MiB` total, **OVER**) | *N/A (not quantized)* | N/A | N/A | **`0/10`** | Gradient interference + `T1` early EOS collapse |
+| `PyraLM-50M` BF16 Trunk + `r=8` INT8 LoRA (PoC v2, `P4`) | **PC Unquantized Trunk Baseline:** BF16 (`~78.7 MiB` trunk / `~95 MiB` total, **OVER**) | `12.342 MiB` *(projected if 5-trit)* | `102.1 ms` *(calculated swap)* | `10/10` (`98.33%` val) | Partial (`T4/T5/T8` errors) | Zero INT8 LoRA collapse; `0` OOV on `Active-Vocab INT8` |
+| `PyraLM-50M` Naive PTQ 5-Trit (PoC v2, `P5`) | Simulated discrete 5-trit PTQ (`12.342 MiB` eq.) | `12.342 MiB` | `102.1 ms` *(calculated swap)* | `5/10` | **`0/10`** (collapse) | Naive absmean PTQ destroys logits (`oov=23/34` on Dolly) |
+| **Stage B Full RV1103 Stack (`Stage A` `W1.58A8` + `r=8` INT8 LoRA, `P2`)** | **Quantized Match:** discrete `{-1,0,+1}` trunk + INT8 LoRA + Active INT8 + `K8V4` (**`12.537 MiB`**) | **`12.537 MiB` (FIT, `+0.963 MiB`)** | **`102.1 ms`** *(calculated swap)* | **`9/10`** (`99.58%` val) | **`5/10` strict** (`6/10` auto\*) | `T6` misrouted, `T5`/`T7` incomplete, `T8` garbled (`100 nFlow`) |
+
+*\*In `results/eval_stageB_results_r8.json`, automated keyword `p2_checks` marked `T8` `true` (`6/10`), but verbatim inspection shows garbled phrasing (`"100 nFlow reset-causeers"`). Strict human-audited factual accuracy is **`5/10`**.*
 
 ---
 
 ## Stage A `W1.58A8` BitDistill Recovery Curve (`PyraLM-50M`, `41,197,568` Params)
 
-Quantized `140` linear matrices (`attn.{q,k,v,o}_proj`, `mlp.{gate,up,down}_proj` across 20 layers) to symmetric per-row absmean ternary `{-1, 0, +1}` with STE and frozen BF16 teacher KL distillation (`best_step=1000`, peak CUDA reserved **`1.723 GiB`**).
+PC-simulated QAT (RTX 4050, peak CUDA reserved **`1.723 GiB`**): quantized `140` linear matrices (`attn.{q,k,v,o}_proj`, `mlp.{gate,up,down}_proj` across 20 layers) to symmetric per-row absmean ternary `{-1, 0, +1}` with STE and frozen BF16 teacher KL distillation (`best_step=1000`).
 
 | Step | `edu_ce` | `edu_kl` | `pas_ce` | `pas_kl` | `avg_kl` |
 |---:|---:|---:|---:|---:|---:|
@@ -66,27 +72,35 @@ Quantized `140` linear matrices (`attn.{q,k,v,o}_proj`, `mlp.{gate,up,down}_proj
 | `800` | `3.4287` | `0.4938` | `3.2919` | `0.4819` | `0.4878` |
 | **`1000` (best)** | **`3.3944`** | **`0.4547`** | **`3.2528`** | **`0.4404`** | **`0.4475`** |
 
-Reloading the packed discrete hard-trit checkpoint (`unique(trits) ⊆ {-1, 0, +1}`) in Mode 3 gave `pas_ce = 3.2571` (`+0.3457` vs teacher) and Layer-16 cosine similarity **`0.8956`**. Both Dolly dates (`31 August 2000`, `July 10, 1981`) remained verbatim intact in the base trunk.
+Reloading the packed discrete hard-trit checkpoint (`unique(trits) ⊆ {-1, 0, +1}`) in Mode 3 on PC yielded `pas_ce = 3.2571` (`+0.3457` vs teacher) and Layer-16 cosine similarity **`0.8956`**. Both Dolly dates (`31 August 2000`, `July 10, 1981`) remained verbatim intact in the base trunk.
 
 ---
 
-## Key Engineering Findings (What Worked vs. Where Physics Stopped Us)
+## Key Engineering Findings
 
 1. **`SubLN w=1.0` eliminates `Peri-LN` Step-0 shock:** Standard per-channel `SubLN` initialization (`sqrt(E[x_c^2])`) tripped **`+3.024 / +3.026` nats** Step-0 loss spikes because `PyraLM-50M`'s `Peri-LN` creates extreme channel RMS skew (`9.9×` on `layers.19.mlp.down_proj`, **`16.1×`** on `layers.0.mlp.down_proj`). Initializing `SubLN.weight = 1.0` produced an exact identity at Step 0 (`Δ = +0.0000004` on `edu_ce`, `+0.000149` on `pas_ce`).
 2. **`eos_token_id=1` `doc_masking` trap:** `PyraLM-50M` resets document attention masks on `eos_token_id=1`. Placing `EOS` between conversation turns blinds multi-turn history; emitting `EOS` strictly once at sequence end (stopping on `"\nUser:"` at inference) restores multi-turn grounding.
 3. **`Delta-Turn KV` reuse works across multi-turn follow-ups:** On `T5`, **`187/238` prompt tokens** were reused directly from the `T4` KV cache with **`0.0 ms`** adapter swap overhead.
 4. **`Active-Vocab INT8` `lm_head` achieves `0` OOV in `1.631 MiB`:** Combining `2,560` core tokens + `512` specialist tokens + up to `256` dynamic prompt tokens (`≤ 3,328` rows; peak `3,106` observed) eliminated full-vocabulary SD scans with **zero OOV** on every held-out torture turn.
-5. **Per-query SD swapping beats per-token streaming:** On a `13.36 MB/s` microSD card, streaming a `146M` trunk per token stalls at `0.50–0.69 tok/s`. Swapping a `1.301 MiB` `r=8` INT8 LoRA specialist **once per query** costs `102.1 ms` amortized across the entire reply (`0.0 ms` on same-specialist turns).
-6. **Where physics stopped us — the 50M hard-trit capacity floor:** Even after recovering Stage A KL from `6.4818 → 0.4475` and reaching `99.58%` router validation accuracy, the `7.996 MiB` hard 5-trit `50M` trunk + `r=8` LoRA could not reliably preserve nuanced multi-domain reading (`T5`, `T6`, `T7`) and free-form electronics debugging (`T8`) simultaneously.
+5. **Calculated per-query SD swapping vs. per-token streaming:** Divided by the measured `13.36 MB/s` sequential RV1103 microSD throughput, streaming a `146M` trunk per token is bounded at **`0.50–0.69 tok/s`**, whereas swapping a `1.301 MiB` `r=8` INT8 LoRA specialist **once per query** calculates to **`102.1 ms`** amortized across the entire reply (`0.0 ms` on same-specialist turns).
+6. **Below target under this recipe:** Even after recovering Stage A KL from `6.4818 → 0.4475` and reaching `99.58%` router validation accuracy, the `7.996 MiB` hard 5-trit `50M` trunk + `r=8` LoRA **did not reach the reliability target under this 1,000-step Stage A recipe and 10-probe evaluation** (`5/10` strict factual pass).
 
 ---
 
-## Architectural Conclusion & Next Phase
+## Limitations
 
-This falsifiable negative result directly defines **Project QUX's** production hardware split:
-- **RV1103G1 (`0.5 TOPS` INT8 NPU + `64 MiB` DDR2):** Dedicated to real-time headless **`SC3336` camera vision** (`RetinaFace`, object detection, local spatial state) rather than sub-13.5 MiB generative reasoning.
-- **ESP32-S3:** Dedicated to low-latency reflexes, audio I/O, and hardware safety interlocks.
-- **Modular Soul B Host:** Runs higher-capacity quantized LLMs (`≥ 350M–1.2B`) where grounded multi-turn reasoning passes reliably without capacity collapse.
+- **Unconverged Stage A QAT horizon:** `avg_kl` was still declining at step `1,000` (`0.4878 → 0.4475` from step `800` to `1,000`). Longer QAT schedules, alternative ternary recipes, or different base architectures were not tested here.
+- **Small diagnostic suite:** The held-out torture suite consists of **`10` targeted probes** (2 Dolly date checks + 8 multi-turn dialogue/card/troubleshooting turns); it is a falsification gate, not a broad NLP benchmark.
+- **No on-chip LLM runtime execution:** No C99 LLM inference engine was executed on physical RV1103 silicon. Memory budgets are exact tensor-level sums and SD I/O times are calculated from measured `13.36 MB/s` sequential reads; all model outputs come from PC-simulated evaluation on an RTX 4050.
+
+---
+
+## Architectural Conclusion in Project QUX
+
+This negative result led directly to Project QUX's current hardware split:
+- **RV1103G1 (`0.5 TOPS` INT8 NPU + `64 MiB` DDR2):** Handles real-time vision (`SC3336` camera) and deterministic local cognition.
+- **ESP32-S3:** Handles low-latency reflexes, audio I/O, and hardware safety interlocks.
+- **Separate Host:** Handles open-ended language generation outside the `13.500 MiB` RV1103 envelope.
 
 ---
 
@@ -95,6 +109,7 @@ This falsifiable negative result directly defines **Project QUX's** production h
 ```text
 qux-rv1103-llm-boundary/
 ├── README.md
+├── CITATION.cff                             # Citation metadata (v1.0.1)
 ├── LICENSE                                  # MIT
 ├── .gitignore
 ├── requirements.txt                         # Minimal exact Python dependencies
