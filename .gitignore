@@ -1,0 +1,36 @@
+# Model weights & binary artifacts
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.gguf
+*.rknn
+*.onnx
+
+# Datasets & caches
+*.jsonl
+data/
+checkpoints/
+adapters/
+vocab/
+.cache/
+huggingface/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# LaTeX build artifacts
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+
+# OS / Editor
+.DS_Store
+Thumbs.db

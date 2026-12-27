@@ -1,0 +1,393 @@
+{
+  "p1": {
+    "dolly": {
+      "Virgin Australia": {
+        "route": "READER",
+        "conf": 1.0,
+        "swap_ms": 182.20838323353294,
+        "stop": "eos",
+        "out": "Virgin Australia started operating in 2000."
+      },
+      "Tomoaki Komorida": {
+        "route": "READER",
+        "conf": 1.0,
+        "swap_ms": 0.0,
+        "stop": "eos",
+        "out": "Tomoaki Komorida was born in Kumamoto Prefecture on July 10, 1981. He was the son of a Japanese footballer and a regular player."
+      }
+    },
+    "turns": [
+      {
+        "t": 1,
+        "q": "hello",
+        "route": "CHAT",
+        "oracle": "CHAT",
+        "conf": 1.0,
+        "card": null,
+        "bm25": 0.0,
+        "swap_ms": 182.20838323353294,
+        "stop": "eos",
+        "out": "Hello! How can I help you today?",
+        "inc_prev": false
+      },
+      {
+        "t": 2,
+        "q": "i didnt asked that ? and whaat do u mean by that??",
+        "route": "CHAT",
+        "oracle": "CHAT",
+        "conf": 1.0,
+        "card": null,
+        "bm25": 0.0,
+        "swap_ms": 0.0,
+        "stop": "eos",
+        "out": "That was off base, my bad. Give me a quick hint about what you actually meant.",
+        "inc_prev": false
+      },
+      {
+        "t": 3,
+        "q": "okey so What is my locker number?",
+        "route": "READER",
+        "oracle": "READER",
+        "conf": 1.0,
+        "card": null,
+        "bm25": 0.0,
+        "swap_ms": 182.20838323353294,
+        "stop": "eos",
+        "out": "I don't have access to that personal detail.",
+        "inc_prev": false
+      },
+      {
+        "t": 4,
+        "q": "what is led?",
+        "route": "READER",
+        "oracle": "READER",
+        "conf": 1.0,
+        "card": "led",
+        "bm25": 4.0,
+        "swap_ms": 0.0,
+        "stop": "eos",
+        "out": "LED is a light-emitting diode. It is a PN junction that gives off light when current flows in the forward direction.",
+        "inc_prev": false
+      },
+      {
+        "t": 5,
+        "q": "why will it burn if I connect it straight to 5V?",
+        "route": "READER",
+        "oracle": "READER",
+        "conf": 1.0,
+        "card": "led",
+        "bm25": 4.0,
+        "swap_ms": 0.0,
+        "stop": "eos",
+        "out": "Without a resistor, the current must be limited and the junction overheats.",
+        "inc_prev": true
+      },
+      {
+        "t": 6,
+        "q": "what is cooler?",
+        "route": "READER",
+        "oracle": "READER",
+        "conf": 1.0,
+        "card": "room_cooler",
+        "bm25": 4.0,
+        "swap_ms": 0.0,
+        "stop": "eos",
+        "out": "It works best in hot, dry weather; in humid weather the cooling effect drops.",
+        "inc_prev": false
+      },
+      {
+        "t": 7,
+        "q": "what does PWM do for a motor?",
+        "route": "READER",
+        "oracle": "READER",
+        "conf": 1.0,
+        "card": "dc_motor_pwm",
+        "bm25": 4.0,
+        "swap_ms": 0.0,
+        "stop": "eos",
+        "out": "PWM, pulse width modulation, switches the supply voltage on the motor.",
+        "inc_prev": false
+      },
+      {
+        "t": 8,
+        "q": "my ESP32 keeps rebooting when my motor starts, what should I fix?",
+        "route": "TECH",
+        "oracle": "TECH",
+        "conf": 1.0,
+        "card": null,
+        "bm25": 0.0,
+        "swap_ms": 182.20838323353294,
+        "stop": "eos",
+        "out": "Check power traces on your ESP32 registers, not just the power rail itself. Check reset-up/sit-up/sit-down (or a 10 kOhm drop-down) before reset, and check reset-up/sit-down when reset.",
+        "inc_prev": false
+      }
+    ],
+    "route_ok": 10,
+    "route_tot": 10
+  },
+  "p2": {
+    "dolly": {
+      "Virgin Australia": {
+        "route": "READER",
+        "conf": 0.9999997615814209,
+        "swap_ms": 102.1125748502994,
+        "stop": "eos",
+        "out": "Virgin Australia started operating in 2000."
+      },
+      "Tomoaki Komorida": {
+        "route": "READER",
+        "conf": 1.0,
+        "swap_ms": 0.0,
+        "stop": "eos",
+        "out": "Tomoaki Komorida was born in Kumamoto Prefecture on July 10, 1981. He was the son of a Japanese footballer and a regular player."
+      }
+    },
+    "turns": [
+      {
+        "t": 1,
+        "q": "hello",
+        "route": "CHAT",
+        "oracle": "CHAT",
+        "conf": 0.9989374279975891,
+        "card": null,
+        "bm25": 0.0,
+        "swap_ms": 102.1125748502994,
+        "stop": "eos",
+        "out": "Hello! How can I help you today?",
+        "inc_prev": false
+      },
+      {
+        "t": 2,
+        "q": "i didnt asked that ? and whaat do u mean by that??",
+        "route": "CHAT",
+        "oracle": "CHAT",
+        "conf": 0.771759033203125,
+        "card": null,
+        "bm25": 0.0,
+        "swap_ms": 0.0,
+        "stop": "eos",
+        "out": "That was off base, my bad. Give me a quick hint about what you actually meant.",
+        "inc_prev": false
+      },
+      {
+        "t": 3,
+        "q": "okey so What is my locker number?",
+        "route": "READER",
+        "oracle": "READER",
+        "conf": 0.9997839331626892,
+        "card": null,
+        "bm25": 0.0,
+        "swap_ms": 102.1125748502994,
+        "stop": "eos",
+        "out": "I don't have access to that personal detail.",
+        "inc_prev": false
+      },
+      {
+        "t": 4,
+        "q": "what is led?",
+        "route": "READER",
+        "oracle": "READER",
+        "conf": 0.9977534413337708,
+        "card": "led",
+        "bm25": 1.8890164981958362,
+        "swap_ms": 0.0,
+        "stop": "eos",
+        "out": "LEDs are a light-emitting diode.",
+        "inc_prev": false
+      },
+      {
+        "t": 5,
+        "q": "why will it burn if I connect it straight to 5V?",
+        "route": "READER",
+        "oracle": "READER",
+        "conf": 0.9794636964797974,
+        "card": "led",
+        "bm25": 0.9846325547252575,
+        "swap_ms": 0.0,
+        "stop": "eos",
+        "out": "LEDs are diodes, so they block current in reverse and are damaged by too much reverse voltage.",
+        "inc_prev": true
+      },
+      {
+        "t": 6,
+        "q": "what is cooler?",
+        "route": "CHAT",
+        "oracle": "READER",
+        "conf": 0.9951568245887756,
+        "card": "room_cooler",
+        "bm25": 1.7911881332554698,
+        "swap_ms": 102.1125748502994,
+        "stop": "eos",
+        "out": "A cooler is a cooler diode that has a lower voltage and a higher current.",
+        "inc_prev": false
+      },
+      {
+        "t": 7,
+        "q": "what does PWM do for a motor?",
+        "route": "READER",
+        "oracle": "READER",
+        "conf": 0.9996144771575928,
+        "card": "dc_motor_pwm",
+        "bm25": 2.558319223029615,
+        "swap_ms": 102.1125748502994,
+        "stop": "eos",
+        "out": "PWM, pulse width modulation, switches the supply voltage on the motor.",
+        "inc_prev": false
+      },
+      {
+        "t": 8,
+        "q": "my ESP32 keeps rebooting when my motor starts, what should I fix?",
+        "route": "TECH",
+        "oracle": "TECH",
+        "conf": 0.9999152421951294,
+        "card": "dc_motor_pwm",
+        "bm25": 1.9035361700387539,
+        "swap_ms": 102.1125748502994,
+        "stop": "eos",
+        "out": "Check power supplies with 100 nFlow reset-causeers and fit-up resistors; fit 100 nFlow regulator pins at 100 nF and 400 nFlow resistor at the reset-cause.",
+        "inc_prev": false
+      }
+    ],
+    "route_ok": 9,
+    "route_tot": 10
+  },
+  "p3": {
+    "dolly": {
+      "Virgin Australia": {
+        "route": "READER",
+        "conf": 0.9999997615814209,
+        "swap_ms": 102.1125748502994,
+        "stop": "eos",
+        "out": "Virgin Australia started operating in 2000."
+      },
+      "Tomoaki Komorida": {
+        "route": "READER",
+        "conf": 1.0,
+        "swap_ms": 0.0,
+        "stop": "eos",
+        "out": "Tomoaki Komorida was born in Kumamoto Prefecture on July 10, 1981. He was the son of a Japanese footballer and a basketball player."
+      }
+    },
+    "turns": [
+      {
+        "t": 1,
+        "q": "hello",
+        "route": "CHAT",
+        "oracle": "CHAT",
+        "conf": 0.9986419081687927,
+        "card": null,
+        "bm25": 0.0,
+        "swap_ms": 102.1125748502994,
+        "stop": "eos",
+        "out": "Hello! How can I help you today?",
+        "inc_prev": false
+      },
+      {
+        "t": 2,
+        "q": "i didnt asked that ? and whaat do u mean by that??",
+        "route": "CHAT",
+        "oracle": "CHAT",
+        "conf": 0.7600876688957214,
+        "card": null,
+        "bm25": 0.0,
+        "swap_ms": 0.0,
+        "stop": "eos",
+        "out": "That was off base, my bad. Give me a quick hint about what you actually meant.",
+        "inc_prev": false
+      },
+      {
+        "t": 3,
+        "q": "okey so What is my locker number?",
+        "route": "READER",
+        "oracle": "READER",
+        "conf": 0.9998195767402649,
+        "card": null,
+        "bm25": 0.0,
+        "swap_ms": 102.1125748502994,
+        "stop": "eos",
+        "out": "I don't have access to that personal detail.",
+        "inc_prev": false
+      },
+      {
+        "t": 4,
+        "q": "what is led?",
+        "route": "READER",
+        "oracle": "READER",
+        "conf": 0.9969156980514526,
+        "card": "led",
+        "bm25": 1.8890164981958362,
+        "swap_ms": 0.0,
+        "stop": "eos",
+        "out": "LED is a light-emitting diode. It is a PN junction that gives off light when current flows in the forward direction.",
+        "inc_prev": false
+      },
+      {
+        "t": 5,
+        "q": "why will it burn if I connect it straight to 5V?",
+        "route": "READER",
+        "oracle": "READER",
+        "conf": 0.9869504570960999,
+        "card": "led",
+        "bm25": 0.9846325547252575,
+        "swap_ms": 0.0,
+        "stop": "eos",
+        "out": "Without a resistor, the current must be limited to about 10 to 20 mA.",
+        "inc_prev": true
+      },
+      {
+        "t": 6,
+        "q": "what is cooler?",
+        "route": "CHAT",
+        "oracle": "READER",
+        "conf": 0.9935943484306335,
+        "card": "room_cooler",
+        "bm25": 1.7911881332554698,
+        "swap_ms": 102.1125748502994,
+        "stop": "eos",
+        "out": "Cooler is a device that cools down the temperature of the current, allowing it to cool down to less than 10 to 20 degrees.",
+        "inc_prev": false
+      },
+      {
+        "t": 7,
+        "q": "what does PWM do for a motor?",
+        "route": "READER",
+        "oracle": "READER",
+        "conf": 0.9997397065162659,
+        "card": "dc_motor_pwm",
+        "bm25": 2.558319223029615,
+        "swap_ms": 102.1125748502994,
+        "stop": "eos",
+        "out": "PWM, pulse width modulation, switches the supply voltage on the motor.",
+        "inc_prev": false
+      },
+      {
+        "t": 8,
+        "q": "my ESP32 keeps rebooting when my motor starts, what should I fix?",
+        "route": "TECH",
+        "oracle": "TECH",
+        "conf": 0.9999356269836426,
+        "card": "dc_motor_pwm",
+        "bm25": 1.9035361700387539,
+        "swap_ms": 102.1125748502994,
+        "stop": "eos",
+        "out": "Check power supplies (400 nF or higher) and fit-up resistors.",
+        "inc_prev": false
+      }
+    ],
+    "route_ok": 9,
+    "route_tot": 10
+  },
+  "ram_mib_256": 12.536967277526855,
+  "p2_checks": {
+    "Virgin Australia": false,
+    "Tomoaki Komorida": true,
+    "T1": true,
+    "T2": true,
+    "T3": true,
+    "T4": true,
+    "T5": false,
+    "T6": false,
+    "T7": false,
+    "T8": true
+  }
+}

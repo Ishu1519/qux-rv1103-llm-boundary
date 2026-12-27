@@ -1,0 +1,48 @@
+{
+  "modes": {
+    "1": {
+      "edu_ce": 3.3921444819012967,
+      "edu_kl": 0.4522848861335774,
+      "edu_l16_cos": 0.8946089718076918,
+      "pas_ce": 3.250826824510274,
+      "pas_kl": 0.43772960211319756,
+      "pas_l16_cos": 0.8966928482055664,
+      "pas_ce_delta": 0.33943479652504394
+    },
+    "2": {
+      "edu_ce": 3.3971139892896844,
+      "edu_kl": 0.4577042532340665,
+      "edu_l16_cos": 0.8935836421118842,
+      "pas_ce": 3.257073102109426,
+      "pas_kl": 0.44327351360138445,
+      "pas_l16_cos": 0.8956501324971516,
+      "pas_ce_delta": 0.345681074124196
+    },
+    "3": {
+      "edu_ce": 3.3983788738466534,
+      "edu_kl": 0.4581995571458516,
+      "edu_l16_cos": 0.8935663037829928,
+      "pas_ce": 3.2571007883787364,
+      "pas_kl": 0.44345591423094427,
+      "pas_l16_cos": 0.895637567838033,
+      "pas_ce_delta": 0.3457087603935065
+    }
+  },
+  "probes": {
+    "1": {
+      "Virgin Australia": " 31 August 2000, with a total of 3,000 passengers. The airline has since been operating in Australia for over 20 years.\nVirgin Australia's airline has been operating in Australia since 2000. It has been operating in Australia since 2000.\nVir",
+      "Tomoaki Komorida": " July 10, 1981 in Kumamoto, Japan. He was educated at the J2 League and was a member of the J2 League. He was a regular defensive midfielder and center back in 2002. He was a regular defensive midfielder and center back",
+      "led": " it is a voltage-dependent device. It is a voltage-dependent device. The voltage is applied to the circuit and the current is drawn from the circuit. The circuit is connected to the circuit by a circuit breaker. The circuit breaker is connected to the circuit breaker. The circuit breaker is",
+      "room_cooler": " using a fan. The fan draws air from the air through the air. The fan draws air from the air through the air. The fan draws air from the air through the air. The fan draws air from the air through the air. The fan draws air from the air through the air. The fan draws air from",
+      "dc_motor_pwm": " adjusting the voltage and current. The voltage and current are proportional to the current. The current is proportional to the voltage. The voltage and current are proportional to the voltage and current. The voltage and current are proportional to the voltage and current. The voltage and current are proportional to the voltage and current"
+    },
+    "3": {
+      "Virgin Australia": " 31 August 2000, with a total of 3,000 aircraft operating in 12 countries. The airline has since been operating in 32 countries, with 3,000 aircraft operating in 12 countries.\nVirgin Australia's airline has been operating in 32 countries since 200",
+      "Tomoaki Komorida": " July 10, 1981 in Kumamoto, Japan. He was a high school footballer and a member of the J2 League. He was a regular footballer in the J2 League from 1995 to 2002. He was a member of the J2 League from 2002",
+      "led": " it is a voltage-damping diode. The diode is a small, light-emitting diode that is a voltage-damping diode. It is a voltage-damping diode. The diode is a voltage-damping diode. The diode is a",
+      "room_cooler": " a fan. The cooler air is cooled by the air in the cooler air. The cooler air is cooled by the air in the cooler air. The cooler air is cooled by the air in the cooler air. The cooler air is cooled by the air in the cooler air.\nA room cooler cool",
+      "dc_motor_pwm": " the voltage of the motor. The voltage of the motor is the current that flows through the motor. The voltage of the motor is the current that flows through the motor. The voltage of the motor is the current that flows through the motor. The voltage of the motor is the current that flows through the motor. The voltage"
+    }
+  },
+  "verdict": "PARTIAL \u2014 Check loss curve slope; consider extending Stage A to 2,000-3,000 steps."
+}

@@ -1,0 +1,49 @@
+[
+  {
+    "name": "s_reader",
+    "val0_ce": 1.423424786520719,
+    "best_val_ce": 0.4601956527799815,
+    "best_step": 302,
+    "peak_alloc_gib": 2.5789260864257812,
+    "peak_resv_gib": 2.896484375
+  },
+  {
+    "name": "s_chat",
+    "val0_ce": 2.8092636985900685,
+    "best_val_ce": 1.599158737758478,
+    "best_step": 258,
+    "peak_alloc_gib": 2.569263458251953,
+    "peak_resv_gib": 3.0078125
+  },
+  {
+    "name": "s_tech",
+    "val0_ce": 4.929640401244683,
+    "best_val_ce": 1.53398907944106,
+    "best_step": 73,
+    "peak_alloc_gib": 1.3867754936218262,
+    "peak_resv_gib": 1.48046875
+  },
+  {
+    "name": "router_l16",
+    "best_val_acc": 0.9958333373069763,
+    "params": 33411,
+    "fp16_bytes": 66822,
+    "cm": [
+      [
+        79,
+        1,
+        0
+      ],
+      [
+        0,
+        80,
+        0
+      ],
+      [
+        0,
+        0,
+        80
+      ]
+    ]
+  }
+]

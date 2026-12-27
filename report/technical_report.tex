@@ -1,0 +1,129 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\title{Empirical Memory and Capacity Boundaries of Sub-13.5~MiB Grounded Language Models on 64~MB Embedded Linux SoCs (Rockchip RV1103)}
+
+\author{
+\IEEEauthorblockN{Project QUX Systems Research}
+\IEEEauthorblockA{Independent Embedded AI Hardware--Software Co-Design Study\\
+Code: \url{https://github.com/Ishu1519/qux-rv1103-llm-boundary}\\
+Checkpoints: \url{https://huggingface.co/Ishu1519/PyraLM-50M-W1.58A8-BitDistill-RV1103}}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Running grounded, multi-turn conversational language models inside the strict memory envelope of ultra-low-cost embedded Linux SoCs remains an open systems problem. We report a falsifiable empirical boundary study targeting the Rockchip RV1103G1 (64~MiB DDR2, single-core ARMv7-A Cortex-A7 with NEON, 13.36~MB/s sequential microSD read), which permits at most \textbf{13.500~MiB} (\textbf{14{,}155{,}776~B}) of resident AI RAM. Using exact tensor-by-tensor byte accounting, strict decontamination against a 10-item held-out greedy evaluation suite, and zero hardcoded reply fallbacks, we compare (i)~unpruned \texttt{Haidass-Chat-2.0-146M}, (ii)~monolithic FP32-master supervised fine-tuning of \texttt{PyraLM-50M}, and (iii)~a modular \textbf{12.537~MiB} RV1103 stack combining a BitDistill \texttt{W1.58A8} hard 5-trit trunk, a Layer-16 neural router (99.58\% validation accuracy), per-query SD-swapped rank-8 INT8 LoRA specialists (102.1~ms swap), an Active-Vocab INT8 \texttt{lm\_head} (0~OOV), and \texttt{K8V4} KV caching. Every systems component fit cleanly inside 13.500~MiB with +0.963~MiB headroom. However, strict human-audited grounded factual accuracy plateaued at \textbf{5/10} (6/10 automated keyword check), isolating the 7.996~MiB 50M hard-trit capacity floor and motivating an architectural pivot to NPU-accelerated vision on the RV1103 paired with off-board reasoning.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Embedded AI, BitNet, Ternary Quantization, LoRA Routing, Rockchip RV1103, KV Cache, Edge LLM
+\end{IEEEkeywords}
+
+\section{Introduction}
+Low-cost Linux System-on-Chips (SoCs) such as the Rockchip RV1103G1 (64~MiB total DDR2) integrate dedicated 0.5~TOPS INT8 NPUs designed primarily for compact vision networks. A natural research question for local-first robotics (Project QUX) is whether such a chip can also host a self-contained, grounded, multi-turn conversational model without cloud APIs or external DRAM.
+
+To avoid misleading estimates or brittle prompt-engineering illusions, this study enforces four strict rules: (1)~\textbf{zero shortcuts} (no regex intent routers, template wrappers, or fallback replies), (2)~\textbf{exact byte accounting} directly from model tensors with tied weights deduplicated via \texttt{data\_ptr()}, (3)~\textbf{strict regex decontamination} separating training corpora from all held-out evaluation entities, and (4)~\textbf{verbatim greedy decoding} (\texttt{do\_sample=False}) with full reporting of failures.
+
+\section{Hardware Envelope and Evaluation Protocol}
+\subsection{RV1103G1 Constraints}
+After accounting for the Linux kernel, rootfs, and runtime buffers on the Luckfox Pico Mini A (RV1103G1), the hard resident AI RAM cap is \textbf{13.500~MiB} (14{,}155{,}776~B). Sequential microSD card throughput is measured at \textbf{13.36~MB/s}. All training and discrete quantization evaluations were executed on an RTX~4050 (6~GB VRAM) capped below 3.5~GiB reserved memory using PyTorch~2.6.0 and Transformers~5.20.2.
+
+\subsection{10-Item Torture Suite}
+Every candidate was tested with greedy decoding (\texttt{use\_cache=True}, parity verified against \texttt{use\_cache=False} at $\max|\Delta\text{logits}| < 10^{-4}$):
+\begin{itemize}
+    \item \textbf{Dolly Date-Copy Checks (2):} \emph{Virgin Australia} (31~August~2000) and \emph{Tomoaki Komorida} (July~10,~1981).
+    \item \textbf{Unseen-Card Dialogue (T1--T8):} Greeting (T1), user pushback (T2), out-of-scope abstention on locker number (T3), LED definition from \texttt{led.txt} (T4), 5V burn follow-up testing multi-turn KV reuse (T5), evaporative room cooler from \texttt{room\_cooler.txt} (T6), PWM motor control from \texttt{dc\_motor\_pwm.txt} (T7), and ESP32 motor brownout debugging with no reference card (T8).
+\end{itemize}
+
+\section{Methodology and Architectures}
+\subsection{Baselines}
+We first audited unpruned \texttt{DALabCommunity/Haidass-Chat-2.0-146M} under 5-trit trunk packing and SD streaming, and executed monolithic FP32-master SFT on \texttt{EmotionMachine/PyraLM-50M} (20 layers, hidden~512, 8Q/2KV GQA, tied 16{,}384-token embeddings).
+
+\subsection{Stage A: BitDistill \texttt{W1.58A8} QAT on \texttt{PyraLM-50M}}
+We wrapped all 140 linear trunk matrices (41{,}197{,}568 parameters) in symmetric per-row absmean ternary quantization $\{-1,0,+1\}$ with Straight-Through Estimator (STE) and distilled against the frozen BF16 teacher via KL divergence over 1{,}000 steps (peak CUDA reserved: 1.723~GiB). Crucially, \texttt{PyraLM-50M}'s Peri-LN architecture exhibits extreme per-channel RMS skew in \texttt{mlp.down\_proj} ($9.9\times$ max/median at layer~19; $16.1\times$ at layer~0). Standard per-channel \texttt{SubLN} initialization ($\sqrt{\mathbb{E}[x_c^2]}$) induced a $+3.024 / +3.026$~nat Step-0 shock. Initializing \texttt{SubLN.weight = 1.0} restored an exact Step-0 identity ($\Delta = +4\times10^{-7}$ on \texttt{edu\_ce}, $+1.49\times10^{-4}$ on \texttt{pas\_ce}).
+
+\subsection{Stage B: Modular 12.537~MiB RV1103 Stack}
+On top of the frozen packed hard 5-trit trunk (verified $\text{unique}(\text{trits}) \subseteq \{-1,0,+1\}$), we trained three gradient-isolated rank-8 LoRA specialists (\texttt{S\_READER}, \texttt{S\_CHAT}, \texttt{S\_TECH}) and a 33{,}411-parameter FP16 Layer-16 neural router (\texttt{router\_l16}). To eliminate full-vocabulary SD scans, we used an \textbf{Active-Vocab INT8 \texttt{lm\_head}} comprising 2{,}560 core tokens, 512 specialist tokens, and up to 256 dynamic prompt tokens ($\le 3{,}328$ rows; 1.631~MiB; 0~OOV). Multi-turn history avoids \texttt{eos\_token\_id=1} between turns because \texttt{PyraLM-50M} resets document attention masks on token~1.
+
+\section{Experimental Results}
+\subsection{Exact Byte-Level Memory Budget}
+Table~\ref{tab:ram} lists the exact resident footprint of the full Stage~A+B stack at \texttt{seq=256} (\texttt{K8V4} KV with layer-0 window~16), fitting with +0.963~MiB headroom under the 13.500~MiB cap.
+
+\begin{table}[t]
+\centering
+\caption{Exact Resident RV1103 RAM Budget (Stage~A+B Stack, \texttt{seq=256})}
+\label{tab:ram}
+\begin{tabular}{lrr}
+\toprule
+Component & Bytes & MiB \\
+\midrule
+140$\times$ 5-trit trunk (41.20M params) & 8{,}239{,}577 & 7.858 \\
+Per-row BitNet FP16 scales & 144{,}832 & 0.138 \\
+\texttt{attn.gate\_proj} FP16 & 164{,}160 & 0.157 \\
+Non-ternary FP16 + decode state & 479{,}756 & 0.458 \\
+\texttt{K8V4} KV cache (\texttt{L0\_win=16}) & 976{,}000 & 0.931 \\
+Layer-16 Router (FP16, 33{,}411 params) & 66{,}822 & 0.064 \\
+Active $r=8$ INT8 LoRA (102.1~ms swap) & 1{,}364{,}224 & 1.301 \\
+Active-Vocab 3{,}328 INT8 \texttt{lm\_head} & 1{,}710{,}592 & 1.631 \\
+\midrule
+\textbf{Total Resident RAM} & \textbf{13{,}145{,}963} & \textbf{12.537} \\
+Hard Cap Headroom & +1{,}009{,}813 & \textbf{+0.963} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Stage A Recovery and System Comparison}
+Table~\ref{tab:stagea} summarizes the 1{,}000-step KL recovery curve of the hard 5-trit trunk. Reloaded discrete Mode~3 evaluation achieved \texttt{pas\_ce=3.2571} (+0.3457 vs.\ teacher) and Layer-16 cosine similarity \textbf{0.8956}.
+
+\begin{table}[t]
+\centering
+\caption{Stage~A BitDistill \texttt{W1.58A8} KL/CE Recovery Curve}
+\label{tab:stagea}
+\begin{tabular}{rrrrrr}
+\toprule
+Step & \texttt{edu\_ce} & \texttt{edu\_kl} & \texttt{pas\_ce} & \texttt{pas\_kl} & \texttt{avg\_kl} \\
+\midrule
+Teacher & 3.0035 & 0.0000 & 2.9114 & 0.0000 & 0.0000 \\
+0 ($\lambda=0$) & 3.0035 & --- & 2.9115 & --- & --- \\
+0 ($\lambda=1$) & 9.4169 & 6.4192 & 9.4374 & 6.5444 & 6.4818 \\
+200 & 3.9734 & 1.0254 & 3.8205 & 0.9845 & 1.0049 \\
+400 & 3.6248 & 0.6794 & 3.4839 & 0.6594 & 0.6694 \\
+600 & 3.5196 & 0.5755 & 3.3839 & 0.5635 & 0.5695 \\
+800 & 3.4287 & 0.4938 & 3.2919 & 0.4819 & 0.4878 \\
+\textbf{1000} & \textbf{3.3944} & \textbf{0.4547} & \textbf{3.2528} & \textbf{0.4404} & \textbf{0.4475} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:master} compares all tested configurations. Unpruned \texttt{Haidass-146M} overflows RAM by 14.771~MiB and is SD-bandwidth bound at 0.50--0.69~tok/s. Monolithic FP32 SFT on \texttt{PyraLM-50M} scores 0/10 due to gradient interference and premature EOS stopping on T1. While the BF16-trunk PoC~v2 stack (12.342~MiB) proves zero INT8 LoRA collapse and 10/10 routing, naive PTQ 5-trit collapses (0/10). Combining Stage~A QAT with Stage~B routing achieves \textbf{99.58\%} router validation accuracy (9/10 E2E), \textbf{187/238}-token Delta-Turn KV reuse on T5, and \textbf{0~OOV}, yet reaches only \textbf{5/10} strict factual pass (6/10 automated keyword check; T8 output is garbled: ``\emph{100 nFlow reset-causeers}'').
+
+\begin{table}[t]
+\centering
+\caption{End-to-End Comparison Across Evaluated Regimes}
+\label{tab:master}
+\begin{tabular}{lrrr}
+\toprule
+Configuration & RAM (MiB) & SD Swap / Rate & Pass \\
+\midrule
+\texttt{Haidass-146M} (audit) & 28.271 & 0.50--0.69~tok/s & Fail \\
+Monolithic SFT 50M & $<13.5$ & N/A & 0/10 \\
+BF16 + $r=8$ INT8 LoRA & 12.342 & 102.1~ms/query & Partial \\
+Naive PTQ 5-trit & 12.342 & 102.1~ms/query & 0/10 \\
+\textbf{Stage A+B Full Stack} & \textbf{12.537} & \textbf{102.1~ms/query} & \textbf{5/10*} \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+{\footnotesize *6/10 by automated keyword check; 5/10 after strict audit excluding garbled T8.}
+\end{table}
+
+\section{Conclusion and Architectural Pivot}
+Our experiments show that systems engineering alone—per-query SD-swapped INT8 LoRA, \texttt{SubLN w=1.0} under Peri-LN, \texttt{Delta-Turn KV} reuse, and Active-Vocab INT8 heads—can cleanly fit a modular transformer stack inside 12.537~MiB on a 64~MiB RV1103G1 SoC. However, a 7.996~MiB hard 5-trit 50M trunk lacks the representational capacity for simultaneous multi-domain grounded reading and free-form technical troubleshooting. Consequently, Project QUX dedicates the RV1103G1's 0.5~TOPS INT8 NPU to real-time \texttt{SC3336} vision, the ESP32-S3 to real-time reflexes, and an off-board host (Soul~B) to higher-capacity language reasoning.
+
+\end{document}
